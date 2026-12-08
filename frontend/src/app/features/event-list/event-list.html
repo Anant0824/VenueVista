@@ -1,0 +1,45 @@
+<header class="masthead-block">
+  <p class="eyebrow">Box office</p>
+  <h1>What's on</h1>
+</header>
+
+@if (events.isLoading()) {
+  <p class="state">Checking the diary…</p>
+} @else if (events.error()) {
+  <div class="state state--error">
+    <p>Can't reach the box office.</p>
+    <button type="button" class="ghost-button" (click)="events.reload()">Try again</button>
+  </div>
+} @else if (events.value().length === 0) {
+  <p class="state">Nothing on sale at the moment.</p>
+} @else {
+  <ul class="events">
+    @for (event of events.value(); track event.id) {
+      <li>
+        <a class="event" [routerLink]="['/events', event.id]">
+          <span class="event__date">
+            <span class="event__day">{{ event.startsAt | date: 'd' }}</span>
+            <span class="event__month">{{ event.startsAt | date: 'MMM' }}</span>
+          </span>
+
+          <span class="event__body">
+            <span class="event__title">{{ event.title }}</span>
+            <span class="event__meta">
+              {{ event.venueName }}, {{ event.city }}
+              <span class="event__dot">·</span>
+              {{ event.startsAt | date: 'EEEE, h:mm a' }}
+            </span>
+          </span>
+
+          <span class="event__seats" [class.event__seats--gone]="event.availableSeats === 0">
+            @if (event.availableSeats > 0) {
+              {{ event.availableSeats }} free
+            } @else {
+              Sold out
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+}

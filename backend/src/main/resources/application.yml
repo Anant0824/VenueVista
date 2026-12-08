@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: venue-vista
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:venue_vista}}
+    username: ${DB_USER:venue_vista}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # Deliberately small. Seat booking is contention-heavy, and stage 5 measures
+      # how lock waits behave when the pool is the bottleneck.
+      maximum-pool-size: 10
+      pool-name: venue-vista-cp
+
+  jpa:
+    # Flyway owns the schema. Hibernate is only allowed to check that its entity
+    # mappings agree with the migrated tables, never to create or alter them.
+    hibernate:
+      ddl-auto: validate
+    # Off by default here: leaving the session open for the whole request hides
+    # lazy-loading mistakes behind the view layer instead of failing loudly.
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      url: ${REDIS_URL:redis://${REDIS_HOST:localhost}:${REDIS_PORT:6379}}
+
+  threads:
+    virtual:
+      enabled: true
+
+venue-vista:
+  security:
+    # Overridden in every real deployment. A default that only works locally is
+    # better than one that silently works in production.
+    jwt-secret: ${JWT_SECRET:local-development-signing-key-change-me}
+    # Short, because nothing can revoke a signed token before it expires.
+    access-token-ttl: 15m
+    # Long, because it is revocable, rotated on every use, and never leaves an
+    # http-only cookie.
+    refresh-token-ttl: 14d
+    # Off locally so the cookie works over plain http; on everywhere else.
+    cookie-secure: ${COOKIE_SECURE:false}
+    # Use "None" (with COOKIE_SECURE=true) when frontend and backend are on different domains.
+    cookie-same-site: ${COOKIE_SAME_SITE:Strict}
+
+  payments:
+    # Shared with the payment provider. Every webhook is signed with it, and an
+    # unsigned callback is how a stranger confirms their own booking for free.
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:local-development-webhook-secret}
+
+  outbox:
+    sweep-every: 10s
+
+  hold:
+    # How long a customer gets to pay. Long enough to find a card, short enough
+    # that a hall is not held hostage by people who wandered off.
+    ttl: 5m
+    sweep-every: 30s
+    batch-size: 200
+
+  cors:
+    # Comma-separated list of allowed frontend origins.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:${FRONTEND_URL:http://localhost:4200}}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      # Every series carries this, so one Grafana can watch several deployments.
+      application: venue-vista
+
+info:
+  app:
+    name: venue-vista
+    description: Event ticket booking with seat-level concurrency control
+
+server:
+  port: ${PORT:${SERVER_PORT:8090}}
+
+logging:
+  level:
+    org.flywaydb: info

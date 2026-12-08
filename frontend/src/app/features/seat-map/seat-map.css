@@ -1,0 +1,449 @@
+.back {
+  display: inline-block;
+  margin-bottom: 2.5rem;
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.back:hover {
+  color: var(--stage);
+}
+
+/* The bill ------------------------------------------------------------- */
+
+.bill {
+  max-width: 34ch;
+  margin-bottom: 3rem;
+}
+
+.bill__title {
+  margin: 0.5rem 0 0.6rem;
+  font-size: var(--step-3);
+}
+
+.bill__meta {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: var(--step-0);
+}
+
+.bill__dot {
+  color: var(--ink-faint);
+  padding: 0 0.35rem;
+}
+
+/* The house ------------------------------------------------------------ */
+
+.house {
+  position: relative;
+  padding-top: 1rem;
+}
+
+/*
+ * The stage: a shallow lit arc, and the source of everything below it. The
+ * glow is a separate, much larger radial so the light reaches the front rows
+ * rather than stopping at the edge of the platform.
+ */
+.stage {
+  position: relative;
+  width: min(74%, 34rem);
+  margin: 0 auto 4.5rem;
+  padding: 0.85rem 0 0.7rem;
+  text-align: center;
+  border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px;
+  background: linear-gradient(180deg, rgba(255, 194, 77, 0.22), rgba(255, 194, 77, 0.02) 70%, transparent);
+  border-top: 2px solid rgba(255, 210, 130, 0.9);
+  box-shadow: 0 -1px 22px rgba(255, 194, 77, 0.35);
+  animation: stage-up 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The wash that falls onto the seating. */
+.stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 240%;
+  height: 34rem;
+  transform: translateX(-50%);
+  background: radial-gradient(46% 58% at 50% 0%, rgba(255, 194, 77, 0.22), rgba(255, 194, 77, 0.05) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.stage__label {
+  font-family: var(--data);
+  font-size: var(--step--1);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+  color: rgba(255, 233, 194, 0.85);
+}
+
+@keyframes stage-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.seating {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: seating-in 700ms 180ms ease both;
+}
+
+@keyframes seating-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sections ------------------------------------------------------------- */
+
+.section {
+  /* Default share of the stage light; overridden per depth below. */
+  --lit: 0.4;
+  margin-bottom: 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.section__name {
+  font-family: var(--data);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.section__price {
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
+/*
+ * How much of the stage light a section gets. The stalls sit in it; the balcony
+ * is at the edge of it. This is the price gradient made visible: nothing here is
+ * arbitrary, and the cheap seats are the ones the light does not reach.
+ */
+.section[data-depth='1'] {
+  --lit: 1;
+}
+
+.section[data-depth='2'] {
+  --lit: 0.34;
+}
+
+.section[data-depth='3'] {
+  --lit: 0.2;
+}
+
+.section[data-depth='4'] {
+  --lit: 0.12;
+}
+
+/* Rows ----------------------------------------------------------------- */
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-bottom: 0.3rem;
+}
+
+/* Out of the flow, so the row of seats is what gets centred. */
+.row__label {
+  position: absolute;
+  right: 100%;
+  width: 2rem;
+  padding-right: 0.6rem;
+  text-align: right;
+  font-family: var(--data);
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
+/* Seats ---------------------------------------------------------------- */
+
+.seat {
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  padding: 0;
+  /* Shaped like a seat back seen from behind the hall. */
+  border-radius: 0.55rem 0.55rem 0.15rem 0.15rem;
+  border: 1px solid transparent;
+  font-family: var(--data);
+  font-size: 0.6875rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.seat--available {
+  /* Brightness comes from the section's share of the stage light. */
+  background: color-mix(in oklab, var(--stage) calc(var(--lit) * 11%), var(--house-raised));
+  border-color: color-mix(in oklab, var(--stage) calc(var(--lit) * 62%), var(--house-edge));
+  color: color-mix(in oklab, var(--ink) calc(52% + var(--lit) * 48%), var(--ink-faint));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--stage) calc(var(--lit) * 60%), transparent);
+}
+
+.seat--available:hover {
+  transform: translateY(-2px);
+  border-color: var(--stage);
+  box-shadow: 0 0 0 1px rgba(255, 194, 77, 0.25), 0 6px 14px -6px rgba(255, 194, 77, 0.5);
+}
+
+/* Picked: the light finds it. */
+.seat--selected,
+.seat--selected:hover {
+  background: linear-gradient(180deg, var(--stage), var(--stage-core));
+  border-color: var(--stage);
+  color: #2a1c04;
+  font-weight: 500;
+  box-shadow: 0 0 18px -2px rgba(255, 194, 77, 0.55);
+}
+
+.seat--held {
+  background: color-mix(in oklab, var(--brass) 34%, var(--house-raised));
+  border-color: color-mix(in oklab, var(--brass) 45%, transparent);
+  color: #f4e2bd;
+  cursor: not-allowed;
+}
+
+/* Sold seats recede into the dark: there is nothing to decide about them. */
+.seat--sold {
+  background: var(--taken);
+  border-color: transparent;
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.seat--blocked {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--taken),
+    var(--taken) 3px,
+    var(--house) 3px,
+    var(--house) 6px
+  );
+  cursor: not-allowed;
+}
+
+/* Arrived over the live stream: a single flare, then it settles. */
+.seat--changed {
+  animation: seat-flare 900ms ease-out 1;
+}
+
+@keyframes seat-flare {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 194, 77, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(255, 194, 77, 0);
+  }
+}
+
+/* Legend --------------------------------------------------------------- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 2.5rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: var(--rule);
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--ink-dim);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swatch {
+  --lit: 1;
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem 0.35rem 0.1rem 0.1rem;
+}
+
+/* The counter ---------------------------------------------------------- */
+
+.summary {
+  position: sticky;
+  bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding: 0.9rem 0.9rem 0.9rem 1.25rem;
+  background: rgba(27, 24, 48, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--house-edge);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.9);
+  animation: counter-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.summary--held {
+  border-color: color-mix(in oklab, var(--stage) 40%, var(--house-edge));
+}
+
+@keyframes counter-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.summary__text {
+  font-size: var(--step-0);
+  color: var(--ink-dim);
+}
+
+.summary__seats {
+  font-family: var(--data);
+  color: var(--ink);
+}
+
+.summary__dot {
+  padding: 0 0.35rem;
+  color: var(--ink-faint);
+}
+
+.summary__clock {
+  font-family: var(--data);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--stage);
+}
+
+.summary__buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.summary__action {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--house-edge);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+.summary__action--ghost {
+  color: var(--ink-dim);
+}
+
+.summary__action--ghost:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.summary__action--primary {
+  background: linear-gradient(180deg, var(--stage), var(--stage-core));
+  border-color: transparent;
+  color: #2a1c04;
+  font-weight: 600;
+}
+
+.summary__action--primary:hover:not(:disabled) {
+  box-shadow: 0 0 20px -4px rgba(255, 194, 77, 0.6);
+}
+
+.summary__action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A quieter button for the moments after the decision is made. */
+.ghost-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--house-edge);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.ghost-button:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.state--error {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.state--error p {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .stage {
+    width: 100%;
+    margin-bottom: 3rem;
+  }
+
+  /* The chart keeps its shape and scrolls, rather than reflowing into
+     something that is no longer the seating plan. */
+  .seating {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .section__header {
+    padding-left: 0;
+  }
+
+  .summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  .summary__buttons {
+    justify-content: stretch;
+  }
+
+  .summary__buttons .summary__action {
+    flex: 1;
+  }
+}
