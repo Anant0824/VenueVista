@@ -61,7 +61,9 @@ public class HoldExpiryJob {
 		this.self = self;
 	}
 
-	@Scheduled(fixedDelayString = "${venue-vista.hold.sweep-every}")
+	@Scheduled(
+			fixedDelayString = "${venue-vista.hold.sweep-every}",
+			initialDelayString = "${venue-vista.hold.initial-delay:0}")
 	public void sweep() {
 		int released = releaseLapsedHolds();
 		if (released > 0) {

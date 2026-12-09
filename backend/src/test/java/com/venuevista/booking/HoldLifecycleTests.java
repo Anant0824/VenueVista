@@ -86,7 +86,7 @@ class HoldLifecycleTests extends IntegrationTest {
 		fixtures.wipe();
 		at(NOON);
 		accounts.actAs(accounts.customer());
-		event = fixtures.onSaleEvent();
+		event = fixtures.onSaleEvent(NOON);
 		seats = fixtures.seatsOf(event);
 	}
 

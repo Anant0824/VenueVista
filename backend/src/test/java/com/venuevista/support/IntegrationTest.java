@@ -19,7 +19,10 @@ import org.testcontainers.utility.DockerImageName;
  * Isolation comes from transactions instead: subclasses annotated
  * {@code @Transactional} roll back whatever they wrote when the test ends.
  */
-@SpringBootTest
+@SpringBootTest(properties = {
+		"venue-vista.hold.initial-delay=1h",
+		"venue-vista.outbox.initial-delay=1h"
+})
 public abstract class IntegrationTest {
 
 	@ServiceConnection
