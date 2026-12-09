@@ -58,7 +58,9 @@ public class OutboxPublisher {
 	 * would ever flush, and every sweep sent the same email again while
 	 * {@code sent_at} stayed null.
 	 */
-	@Scheduled(fixedDelayString = "${venue-vista.outbox.sweep-every:10s}")
+	@Scheduled(
+			fixedDelayString = "${venue-vista.outbox.sweep-every:10s}",
+			initialDelayString = "${venue-vista.outbox.initial-delay:0}")
 	@Transactional
 	public void sweep() {
 		int sent = publishPending();
