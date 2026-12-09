@@ -7,6 +7,9 @@
   <nav class="masthead__account">
     @if (auth.user(); as user) {
       <a routerLink="/my-bookings" class="masthead__link">Your bookings</a>
+      @if (user.role === 'ADMIN') {
+        <span class="masthead__badge">Admin</span>
+      }
       <span class="masthead__who">{{ user.displayName }}</span>
       <button type="button" class="masthead__link" (click)="signOut()">Sign out</button>
     } @else {

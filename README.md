@@ -144,6 +144,22 @@ the verified token rather than from anything in the request body.
 Seeded accounts under the `seed` profile, both with password `Venue Vista-demo-pass`:
 `customer@example.com` and `organiser@example.com`.
 
+### One-time production admin and demo events
+
+Create the intended account through the sign-in page first. Then, for one
+deployment only, set `SPRING_PROFILES_ACTIVE=admin-bootstrap,demo-events` and
+`VENUEVISTA_ADMIN_EMAIL` to that account's email in the hosting provider's
+environment variables, and set `VENUEVISTA_ADMIN_PASSWORD` to the same password
+used to register. Store the password as a secret variable, not in source control
+or chat. The bootstrap promotes only that existing, enabled account after
+verifying its password; it does not set or reset the password. The separate demo
+profile adds three clearly labelled, on-sale sample events and never creates
+demo-password accounts. After the deployment succeeds, remove all three
+bootstrap variables; the role and events remain in PostgreSQL.
+
+Do not enable the `seed` profile in production: it creates public demo accounts
+intended only for a throwaway local database.
+
 ## Booking a seat
 
 ```

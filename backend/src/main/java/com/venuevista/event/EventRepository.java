@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
 
+	boolean existsByTitle(String title);
+
 	/**
 	 * Events a customer can currently buy into.
 	 * <p>

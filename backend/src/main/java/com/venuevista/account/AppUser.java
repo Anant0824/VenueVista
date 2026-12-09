@@ -63,6 +63,10 @@ public class AppUser extends BaseEntity {
 		return role;
 	}
 
+	public void promoteToAdmin() {
+		this.role = Role.ADMIN;
+	}
+
 	public boolean isEnabled() {
 		return enabled;
 	}
