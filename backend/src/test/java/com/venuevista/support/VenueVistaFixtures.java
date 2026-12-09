@@ -42,6 +42,11 @@ public class VenueVistaFixtures {
 
 	/** A three-seat hall with one event on sale, priced at Rs 1,200 a seat. */
 	public Event onSaleEvent() {
+		return onSaleEvent(Instant.now());
+	}
+
+	/** Creates an on-sale event relative to the supplied test clock instant. */
+	public Event onSaleEvent(Instant now) {
 		Venue venue = new Venue("Test Hall " + UUID.randomUUID(), "Mumbai");
 		SeatSection stalls = venue.addSection("Stalls", 1);
 		stalls.addSeat("A", 1);
@@ -49,7 +54,6 @@ public class VenueVistaFixtures {
 		stalls.addSeat("A", 3);
 		venues.save(venue);
 
-		Instant now = Instant.now();
 		Event event = new Event(venue, "Test Performance",
 				now.plus(Duration.ofDays(7)),
 				now.minus(Duration.ofHours(1)),
